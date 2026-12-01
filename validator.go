@@ -1252,6 +1252,92 @@ func fieldLen(v reflect.Value) int {
 	}
 }
 
+// evalMaxOffset 分页深度：当前页码之前已跳过的条数 (page-1)*size 不超过上限
+//
+// 参数格式 sizeField:limit 或 sizeField:limit:defaultSize：sizeField 是同结构体里的每页条数字段，它缺失或
+// 不为正时按 defaultSize 算（没给按 1 条），这样调用方不传 size、服务端兜默认值时也算得准；页码本身不是
+// 正数时放行，交给 gte 之类的规则去报；参数写错按不通过处理，不静默放过
+// [EN] (page-1)*size must stay within the limit. Param: sizeField:limit[:defaultSize]; a missing or non-positive
+// size falls back to defaultSize (1 row without one), a non-positive page passes to gte and friends, and a
+// malformed parameter fails closed
+func (v *Validate) evalMaxOffset(_, parent, field reflect.Value, plan *rule.RulePlan) bool {
+	page, ok := rule.ResolveFieldValue(field)
+	if !ok || page <= 0 {
+		return true
+	}
+	sizeField, rest, found := strings.Cut(plan.Param, ":")
+	if !found || sizeField == "" {
+		return false
+	}
+	limitText, defaultText, hasDefault := strings.Cut(rest, ":")
+	limit, ok := validate.ParseFloat(limitText)
+	if !ok || limit <= 0 {
+		return false
+	}
+	size, hasSize := float64(0), false
+	if sizeValue, found := rule.FieldByPath(parent, sizeField); found {
+		if value, ok := rule.ResolveFieldValue(sizeValue); ok && value > 0 {
+			size, hasSize = value, true
+		}
+	}
+	defaultSize, _ := validate.ParseFloat(defaultText)
+	return withinMaxOffset(page, limit, size, defaultSize, hasSize, hasDefault)
+}
+
+// evalStructMaxOffset 结构体级分页深度：挂在分页消息本身上，从它自己的页码与每页条数字段算 (page-1)*size
+//
+// 参数格式 pageField:sizeField:limit[:defaultSize]；字段是 nil 时由 omitnil 跳过，
+// 其余不是结构体或参数写错都按不通过处理
+// [EN] Struct-level paging depth reading the message's own page and size fields.
+// Param: pageField:sizeField:limit[:defaultSize]; omitnil skips a nil field, while a non-struct or malformed
+// parameter fails closed
+func (v *Validate) evalStructMaxOffset(_, _, field reflect.Value, plan *rule.RulePlan) bool {
+	target := validate.DerefReflect(field)
+	if !target.IsValid() || target.Kind() != reflect.Struct {
+		return false
+	}
+	parts := strings.Split(plan.Param, ":")
+	if len(parts) < 3 || parts[0] == "" || parts[1] == "" {
+		return false
+	}
+	pageValue, found := rule.FieldByPath(target, parts[0])
+	if !found {
+		return false
+	}
+	page, ok := rule.ResolveFieldValue(pageValue)
+	if !ok || page <= 0 {
+		return true
+	}
+	limit, ok := validate.ParseFloat(parts[2])
+	if !ok || limit <= 0 {
+		return false
+	}
+	size, hasSize := float64(0), false
+	if sizeValue, found := rule.FieldByPath(target, parts[1]); found {
+		if value, ok := rule.ResolveFieldValue(sizeValue); ok && value > 0 {
+			size, hasSize = value, true
+		}
+	}
+	hasDefault := len(parts) > 3
+	defaultSize := 0.0
+	if hasDefault {
+		defaultSize, _ = validate.ParseFloat(parts[3])
+	}
+	return withinMaxOffset(page, limit, size, defaultSize, hasSize, hasDefault)
+}
+
+// withinMaxOffset 分页深度判断：(page-1)*size 不超过上限；每页条数缺失时按默认页大小算，没有默认值按 1 条
+// [EN] Checks (page-1)*size against the limit; a missing size counts as the default, or as 1 row without one
+func withinMaxOffset(page, limit, size, defaultSize float64, hasSize, hasDefault bool) bool {
+	if !hasSize {
+		size = 1
+		if hasDefault && defaultSize > 0 {
+			size = defaultSize
+		}
+	}
+	return (page-1)*size <= limit
+}
+
 func (v *Validate) evalFieldContains(top, parent, field reflect.Value, plan *rule.RulePlan) bool {
 	return rule.FieldContains(field, parent, plan.Param)
 }
@@ -1325,6 +1411,8 @@ var evalDispatchTable = map[string]evalDispatchFn{
 	constants.RuleFieldContains:      (*Validate).evalFieldContains,
 	constants.RuleFieldExcludes:      (*Validate).evalFieldExcludes,
 	constants.RuleFieldLen:           (*Validate).evalCmpFieldLen,
+	constants.RuleMaxOffset:          (*Validate).evalMaxOffset,
+	constants.RuleStructMaxOffset:    (*Validate).evalStructMaxOffset,
 	constants.RuleAfter:              (*Validate).evalAfter,
 	constants.RuleBefore:             (*Validate).evalBefore,
 	constants.RuleRange:              (*Validate).evalRange,

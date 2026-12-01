@@ -114,6 +114,8 @@ func EnMessages() map[string]string {
 		"ltecsfield":           "{field} must be less than or equal to {param}",
 		"fieldcontains":        "{field} must contain {param}",
 		"fieldexcludes":        "{field} must not contain {param}",
+		"maxoffset":            "{field} pages too deep, narrow the filters or page by cursor",
+		"structmaxoffset":      "{field} pages too deep, narrow the filters or page by cursor",
 		"fieldlen":             "{field} length must match {param}",
 		"after":                "{field} must be after {param}",
 		"before":               "{field} must be before {param}",

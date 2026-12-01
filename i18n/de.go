@@ -100,6 +100,8 @@ func DeMessages() map[string]string {
 		"ltecsfield":                      "{field} muss kleiner oder gleich {param} sein",
 		"fieldcontains":                   "{field} muss {param} enthalten",
 		"fieldexcludes":                   "{field} darf {param} nicht enthalten",
+		"maxoffset":                       "{field} Seiten zu tief; schränken Sie die Filter ein oder verwenden Sie den Cursor",
+		"structmaxoffset":                 "{field} Seiten zu tief; schränken Sie die Filter ein oder verwenden Sie den Cursor",
 		"fieldlen":                        "{field} muss dieselbe Länge wie {param} haben",
 		"after":                           "{field} muss nach {param} sein",
 		"before":                          "{field} muss vor {param} sein",

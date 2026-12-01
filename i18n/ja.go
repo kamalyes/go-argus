@@ -100,6 +100,8 @@ func JaMessages() map[string]string {
 		"ltecsfield":                      "{field} は {param} 以下である必要があります",
 		"fieldcontains":                   "{field} は {param} を含む必要があります",
 		"fieldexcludes":                   "{field} は {param} を含まない必要があります",
+		"maxoffset":                       "{field} のページ送りが深すぎます。絞り込み条件を使うか、カーソルで取得してください",
+		"structmaxoffset":                 "{field} のページ送りが深すぎます。絞り込み条件を使うか、カーソルで取得してください",
 		"fieldlen":                        "{field} の長さは {param} と一致する必要があります",
 		"after":                           "{field} は {param} より後である必要があります",
 		"before":                          "{field} は {param} より前である必要があります",

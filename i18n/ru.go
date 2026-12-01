@@ -100,6 +100,8 @@ func RuMessages() map[string]string {
 		"ltecsfield":                      "{field} должно быть меньше или равно {param}",
 		"fieldcontains":                   "{field} должно содержать {param}",
 		"fieldexcludes":                   "{field} не должно содержать {param}",
+		"maxoffset":                       "{field}: слишком глубокая страница; сузьте фильтры или используйте курсор",
+		"structmaxoffset":                 "{field}: слишком глубокая страница; сузьте фильтры или используйте курсор",
 		"fieldlen":                        "{field} должно иметь ту же длину, что и {param}",
 		"after":                           "{field} должно быть после {param}",
 		"before":                          "{field} должно быть до {param}",

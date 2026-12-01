@@ -100,6 +100,8 @@ func KoMessages() map[string]string {
 		"ltecsfield":                      "{field}은(는) {param} 이하여야 합니다",
 		"fieldcontains":                   "{field}은(는) {param}을(를) 포함해야 합니다",
 		"fieldexcludes":                   "{field}은(는) {param}을(를) 포함하지 않아야 합니다",
+		"maxoffset":                       "{field} 페이지가 너무 깊습니다. 필터를 좁히거나 커서로 조회하세요",
+		"structmaxoffset":                 "{field} 페이지가 너무 깊습니다. 필터를 좁히거나 커서로 조회하세요",
 		"fieldlen":                        "{field}의 길이는 {param}과(와) 일치해야 합니다",
 		"after":                           "{field}은(는) {param} 이후여야 합니다",
 		"before":                          "{field}은(는) {param} 이전이어야 합니다",
